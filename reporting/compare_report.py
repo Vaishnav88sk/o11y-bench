@@ -9,6 +9,7 @@ Usage:
 """
 
 import argparse
+import csv
 import os
 import sys
 from pathlib import Path
@@ -346,6 +347,39 @@ def generate_comparison(
     )
 
 
+def export_csv(job_dirs: list[Path], tasks_dir: Path | None, output_path: Path, sort_by: str) -> None:
+    jobs = [load_job(d, tasks_dir) for d in job_dirs]
+    jobs = sort_jobs(jobs, sort_by)
+    headers = [
+        "Model",
+        "Pass^k Rate",
+        "Pass@k Rate",
+        "Mean Score",
+        "Total Cost (USD)",
+        "Agent Time (s)",
+        "Steps/Trial",
+        "Tokens In",
+        "Tokens Out",
+        "Cache Tokens",
+    ]
+    with output_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(headers)
+        for j in jobs:
+            writer.writerow([
+                j["model_display"],
+                f"{j['pass_hat_rate']:.4f}",
+                f"{j['pass_rate']:.4f}",
+                f"{j['mean_score']:.4f}",
+                f"{j['total_cost']:.4f}",
+                f"{j['total_agent_secs']:.1f}",
+                j["steps_per_trial"],
+                j["total_tokens_in"],
+                j["total_tokens_out"],
+                j["total_tokens_cache"],
+            ])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Generate comparison HTML report for multiple Harbor jobs"
@@ -360,6 +394,7 @@ def main() -> None:
     )
     parser.add_argument("--tasks-dir", type=Path, default=None)
     parser.add_argument("--output", type=Path, default=Path("compare.html"))
+    parser.add_argument("--csv", type=Path, default=None, help="Optional path to output a CSV summary")
     parser.add_argument(
         "--sort-by",
         choices=["input", "pass-hat", "pass-at-k", "mean", "name"],
@@ -377,6 +412,15 @@ def main() -> None:
     )
     args.output.write_text(html_out)
     print(f"Comparison report written to {args.output}", file=sys.stderr)
+
+    if args.csv:
+        export_csv(
+            [d.resolve() for d in args.job_dirs],
+            tasks_dir,
+            args.csv,
+            sort_by=args.sort_by,
+        )
+        print(f"Comparison CSV written to {args.csv}", file=sys.stderr)
 
 
 if __name__ == "__main__":
