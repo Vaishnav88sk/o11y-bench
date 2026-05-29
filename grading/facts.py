@@ -293,7 +293,7 @@ def render_approximate_scalar_summary(query: Any, value: Any) -> str:
     )
     try:
         number = float(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return f"{prefix} {format_number(value)}."
 
     if number == 0:
@@ -435,7 +435,7 @@ def format_number(value: Any) -> str:
         return str(value)
     try:
         number = float(value)
-    except TypeError, ValueError:
+    except (TypeError, ValueError):
         return str(value)
     if number == 0:
         return "0"

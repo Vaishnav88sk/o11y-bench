@@ -105,7 +105,7 @@ def _count_usable_trials(
             continue
         try:
             task_name = json.loads(result_path.read_text()).get("task_name")
-        except json.JSONDecodeError, OSError:
+        except (json.JSONDecodeError, OSError):
             continue
         if isinstance(task_name, str) and task_name in selected:
             counts[task_name] += 1

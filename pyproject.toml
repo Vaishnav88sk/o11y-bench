@@ -7,7 +7,7 @@ name = "o11y-bench"
 version = "0.1.0"
 description = "Open benchmark for evaluating LLM agents on observability and SRE tasks"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.12, <3.14"
 dependencies = [
     "Markdown>=3.10",
     "anthropic>=0.40",

@@ -362,7 +362,7 @@ def rubric_passed(grading: JsonDict) -> bool:
             continue
         try:
             scored_criteria.append(float(val))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
 
     if scored_criteria:

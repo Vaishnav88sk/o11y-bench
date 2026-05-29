@@ -60,7 +60,7 @@ def instant_vector_first_scalar(payload: dict[str, Any]) -> float | None:
     if rtype == "scalar" and isinstance(result, list) and len(result) >= 2:
         try:
             return float(str(result[1]))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None
     if rtype == "vector" and isinstance(result, list) and result:
         first = result[0]
@@ -69,7 +69,7 @@ def instant_vector_first_scalar(payload: dict[str, Any]) -> float | None:
             if isinstance(val, list) and len(val) >= 2:
                 try:
                     return float(str(val[1]))
-                except TypeError, ValueError:
+                except (TypeError, ValueError):
                     return None
     return None
 
@@ -114,7 +114,7 @@ def _normalize_instant_query_payload(
     if result_type == "scalar" and isinstance(result, list) and len(result) >= 2:
         try:
             return {"shape": "scalar", "value": float(str(result[1]))}, ""
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return None, "Could not parse scalar result."
 
     if result_type == "vector" and isinstance(result, list):
@@ -132,7 +132,7 @@ def _normalize_instant_query_payload(
                 continue
             try:
                 sample = float(str(value[1]))
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 continue
             items.append(
                 {
@@ -177,7 +177,7 @@ def _normalize_loki_range_payload(payload: dict[str, Any]) -> tuple[dict[str, An
             continue
         try:
             sample = float(str(last[1]))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
         items.append(
             {
@@ -277,7 +277,7 @@ def fetch_prometheus_vector(
             continue
         try:
             sample = float(str(val[1]))
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             continue
         out.append((mlabels, sample))
     return out, ""
@@ -426,7 +426,7 @@ def fetch_loki_streams(
             ts_raw, line_raw = value[0], value[1]
             try:
                 timestamp_ns = int(str(ts_raw))
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 continue
             records.append(
                 {

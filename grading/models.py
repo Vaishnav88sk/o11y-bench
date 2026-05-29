@@ -111,7 +111,7 @@ class LineFilterExpectation(MatcherExpectation):
 
 class QueryExpectation(SpecModel):
     language: Literal["promql", "logql", "traceql", "grafana_label_values"] | None = None
-    any_of: list[QueryExpectation] = Field(default_factory=list)
+    any_of: list['QueryExpectation'] = Field(default_factory=list)
     metric_names: list[str] = Field(default_factory=list)
     functions: list[str] = Field(default_factory=list)
     pipeline_stages: list[str] = Field(default_factory=list)

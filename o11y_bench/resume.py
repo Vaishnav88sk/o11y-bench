@@ -114,7 +114,7 @@ def configured_tasks_root(config: dict[str, Any]) -> Path | None:
 def load_json_object(path: Path) -> dict[str, Any] | None:
     try:
         payload = json.loads(path.read_text())
-    except json.JSONDecodeError, OSError:
+    except (json.JSONDecodeError, OSError):
         return None
     return payload if isinstance(payload, dict) else None
 
