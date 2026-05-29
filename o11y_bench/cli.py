@@ -1,6 +1,7 @@
 """CLI entry point: subcommands for run, suite, and finalize."""
 
 import argparse
+import importlib.metadata
 import os
 import sys
 from pathlib import Path
@@ -25,6 +26,13 @@ from .run import execute_job, execute_regrade, execute_suite, finalize_job_dir
 from .scenario_clock import SCENARIO_TIME_ENV, current_scenario_time_iso
 
 
+def _get_version() -> str:
+    try:
+        return importlib.metadata.version("o11y-bench")
+    except importlib.metadata.PackageNotFoundError:
+        return "unknown"
+
+
 def _extract_option(args: list[str], *names: str) -> str | None:
     for i, arg in enumerate(args):
         if arg in names and i + 1 < len(args):
@@ -34,6 +42,13 @@ def _extract_option(args: list[str], *names: str) -> str | None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(prog="o11y_bench", description="o11y-bench benchmark runner")
+    parser.add_argument(
+        "-v",
+        "--version",
+        action="version",
+        version=f"%(prog)s {_get_version()}",
+        help="Show the version and exit",
+    )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     # --- run: passthrough to harbor ---
